@@ -8,9 +8,30 @@ export default function Home() {
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [inputValue, setInputValue] = useState("10000");
+  const [isLoaded, setIsLoaded] = useState(false);
 
   const goalBTC = 1;
   const goalDate = new Date("2026-12-31T23:59:59");
+
+  // Load savings from localStorage on mount
+  useEffect(() => {
+    const savedAmount = localStorage.getItem("btc-goal-savings");
+    if (savedAmount) {
+      const parsed = parseFloat(savedAmount);
+      if (!isNaN(parsed)) {
+        setSavings(parsed);
+        setInputValue(parsed.toString());
+      }
+    }
+    setIsLoaded(true);
+  }, []);
+
+  // Save savings to localStorage whenever it changes
+  useEffect(() => {
+    if (isLoaded) {
+      localStorage.setItem("btc-goal-savings", savings.toString());
+    }
+  }, [savings, isLoaded]);
 
   // Calculate days remaining
   const now = new Date();
